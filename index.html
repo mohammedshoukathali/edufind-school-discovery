@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduFind — School Discovery Prototype</title>
+<style>
+:root{--ink:#17243a;--muted:#64748b;--bg:#f4f7fb;--card:#fff;--brand:#176b87;--accent:#e8f4f7;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#103c55,#197d91);color:white;padding:30px 6vw 36px}
+nav{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:.3px}.tag{font-size:.8rem;background:#ffffff22;padding:7px 11px;border-radius:20px}
+.hero{max-width:1100px;margin:45px auto 0}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:0 0 12px}.hero p{max-width:620px;color:#e0f2f5;line-height:1.6;margin:0}
+main{max-width:1100px;margin:26px auto;padding:0 20px 50px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 30px #102a4310}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+input,select{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+.small{font-size:.85rem;color:var(--muted);line-height:1.5}.notice{margin:15px 0 20px;padding:12px 14px;background:#fff8e8;border:1px solid #f3dfad;border-radius:10px;color:#76571b;font-size:.88rem}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 2px 14px}.topline h2{font-size:1.25rem;margin:0}.count{font-size:.9rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.school{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.school h3{margin:0 0 5px;font-size:1.1rem}.place{color:var(--muted);font-size:.88rem}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}.chip{background:var(--accent);color:#15556a;padding:5px 9px;border-radius:20px;font-size:.78rem}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.detail{background:#f8fafc;padding:10px;border-radius:10px}.detail b{display:block;font-size:.95rem}.detail span{font-size:.76rem;color:var(--muted)}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 35px;color:var(--muted);font-size:.82rem}
+@media(max-width:700px){.filters,.grid{grid-template-columns:1fr}.hero{margin-top:32px}.topline{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<nav><div class="logo">✦ EduFind</div><div class="tag">Student-built prototype</div></nav>
+<section class="hero"><h1>Find a school with clarity.</h1><p>Explore a simple school-discovery concept that helps families compare location, estimated fees, facilities and learning information in one place.</p></section>
+</header>
+<main>
+<section class="panel">
+<h2 style="margin:0 0 6px">Explore sample schools</h2>
+<p class="small" style="margin:0 0 16px">Try searching by school name or area, then filter by board and maximum annual fee.</p>
+<div class="filters">
+<input id="search" type="search" placeholder="Search school or area…" aria-label="Search school or area">
+<select id="board" aria-label="Filter by board"><option value="">All boards</option><option>CBSE</option><option>State Board</option><option>ICSE</option></select>
+<select id="fee" aria-label="Maximum annual fee"><option value="999999">Any fee</option><option value="30000">Up to ₹30,000</option><option value="50000">Up to ₹50,000</option><option value="80000">Up to ₹80,000</option></select>
+</div>
+</section>
+<div class="notice"><b>Prototype data:</b> School names and figures below are fictional sample entries created only to demonstrate the interface. They are not verified real schools or fee quotations.</div>
+<div class="topline"><h2>School directory</h2><div class="count" id="count" aria-live="polite"></div></div>
+<section class="grid" id="results"></section>
+</main>
+<footer>EduFind concept project · Built with HTML, CSS and JavaScript · No personal data is collected · Demo only, not an admissions or ranking service.</footer>
+<script>
+const schools = [
+ {name:"Green Valley Public School",area:"Habsiguda",board:"CBSE",fee:42000,facilities:["Library","Science lab","Sports"],note:"Sample profile"},
+ {name:"Bright Future High School",area:"Ramanthapur",board:"State Board",fee:28000,facilities:["Computer lab","Library"],note:"Sample profile"},
+ {name:"Oakridge Learning Academy",area:"Uppal",board:"ICSE",fee:76000,facilities:["STEM room","Sports","Library"],note:"Sample profile"},
+ {name:"City Scholars School",area:"Amberpet",board:"State Board",fee:35000,facilities:["Computer lab","Transport"],note:"Sample profile"},
+ {name:"New Horizon Public School",area:"Tarnaka",board:"CBSE",fee:49000,facilities:["Library","Science lab"],note:"Sample profile"},
+ {name:"Little Steps Academy",area:"Nacharam",board:"CBSE",fee:25000,facilities:["Play area","Library"],note:"Sample profile"}
+];
+const results=document.getElementById("results"),count=document.getElementById("count");
+function render(){
+ const q=document.getElementById("search").value.trim().toLowerCase();
+ const b=document.getElementById("board").value, max=Number(document.getElementById("fee").value);
+ const found=schools.filter(s=>(s.name+" "+s.area).toLowerCase().includes(q)&&(!b||s.board===b)&&s.fee<=max);
+ count.textContent=`${found.length} sample ${found.length===1?"school":"schools"} shown`;
+ results.innerHTML=found.length?found.map(s=>`<article class="school"><h3>${s.name}</h3><div class="place">⌖ ${s.area}</div><div class="chips"><span class="chip">${s.board}</span>${s.facilities.map(f=>`<span class="chip">${f}</span>`).join("")}</div><div class="details"><div class="detail"><b>₹${s.fee.toLocaleString("en-IN")}</b><span>Illustrative annual fee</span></div><div class="detail"><b>${s.note}</b><span>Data status</span></div></div></article>`).join(""):`<div class="panel" style="grid-column:1/-1">No matching sample schools. Try changing your filters.</div>`;
+}
+["search","board","fee"].forEach(id=>document.getElementById(id).addEventListener(id==="search"?"input":"change",render));
+render();
+</script>
+</body>
+</html>
